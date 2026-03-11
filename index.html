@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phrasal Verbs Learning & Review</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        
+        h1, h2, h3 { color: var(--primary); text-align: center; }
+        
+        /* Intro Screen */
+        #intro-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 60vh; }
+        #student-name { padding: 12px; font-size: 16px; width: 80%; max-width: 300px; border: 2px solid var(--border); border-radius: 8px; margin-bottom: 15px; text-align: center; }
+        
+        button { background-color: var(--primary); color: white; border: none; padding: 10px 20px; font-size: 15px; border-radius: 8px; cursor: pointer; transition: 0.2s; font-weight: 600; }
+        button:hover { background-color: var(--primary-hover); }
+        .submit-btn { display: block; width: 100%; margin-top: 20px; padding: 12px; }
+        
+        /* Tabs */
+        .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 20px; border-bottom: 2px solid var(--border); padding-bottom: 10px; justify-content: center; }
+        .tab-btn { background-color: #f1f5f9; color: var(--text); padding: 10px 15px; border-radius: 8px; font-size: 14px; }
+        .tab-btn.active { background-color: var(--primary); color: white; }
+        
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Steps */
+        .step-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 15px; margin-bottom: 20px; border-radius: 4px; border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .step-title { font-weight: bold; color: var(--primary); margin-bottom: 10px; font-size: 1.1em; }
+        .highlight { font-weight: bold; color: var(--error); }
+        .highlight-en { font-weight: bold; color: var(--primary); }
+
+        /* Fill in the blank (Click to fill) */
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; padding: 15px; background: #e0f2fe; border-radius: 8px; }
+        .word-btn { background: white; color: var(--primary); border: 2px solid var(--primary); padding: 6px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .word-btn.selected { background: var(--primary); color: white; transform: scale(1.05); }
+        .word-btn.used { display: none; }
+        
+        .blank-slot { display: inline-block; min-width: 100px; height: 30px; border-bottom: 2px dashed var(--primary); margin: 0 5px; text-align: center; cursor: pointer; color: var(--primary); font-weight: bold; vertical-align: bottom; background: #f1f5f9; border-radius: 4px 4px 0 0; padding: 0 5px; }
+        .blank-slot.filled { border-bottom: 2px solid var(--success); background: #dcfce7; color: var(--success); }
+        .blank-slot.wrong { border-bottom: 2px solid var(--error); background: #fee2e2; color: var(--error); }
+
+        /* MCQs */
+        .mcq-question { margin-bottom: 15px; padding: 15px; background: #f8fafc; border-radius: 8px; border: 1px solid var(--border); }
+        .options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+        .options label { padding: 10px; background: white; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+        .options label:hover { background: #f1f5f9; }
+
+        /* Leaderboard & Mistakes */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid var(--border); padding: 10px; text-align: left; }
+        th { background: var(--primary); color: white; }
+        tr:nth-child(even) { background-color: #f8fafc; }
+        
+        .mistake-box { background: #fff1f2; border-left: 4px solid var(--error); padding: 15px; margin-bottom: 15px; border-radius: 4px; }
+        .explanation { background: #ecfdf5; padding: 10px; margin-top: 10px; border-radius: 4px; border-left: 4px solid var(--success); font-size: 0.95em; }
+
+        @media (max-width: 600px) {
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="intro-screen">
+        <h1>📖 Học Phrasal Verbs Thông Minh</h1>
+        <p>Vui lòng nhập tên của bạn để lưu thành tích</p>
+        <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn A">
+        <button onclick="startGame()">Bắt đầu học ngay</button>
+    </div>
+
+    <div id="main-interface" style="display: none;">
+        <h3 id="welcome-text"></h3>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tab1')">📚 Education</button>
+            <button class="tab-btn" onclick="switchTab('tab2')">💼 Work & Biz</button>
+            <button class="tab-btn" onclick="switchTab('tab3')">❤️ Health & Emotions</button>
+            <button class="tab-btn" onclick="switchTab('tab4')">📝 Review (MCQs)</button>
+            <button class="tab-btn" onclick="switchTab('tab5')">🏆 Thành Tích</button>
+            <button class="tab-btn" onclick="switchTab('tab6')" id="btn-mistakes" style="display:none; background-color: var(--error); color: white;">🔍 Ôn Câu Sai</button>
+        </div>
+
+        <div id="tab1" class="tab-content active">
+            <h2>Chủ đề 1: Education (Học tập)</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Để học tốt, hãy sớm bắt đầu nghiêm túc việc học và ghi chép ý chính từ bài giảng. Bạn nên tra cứu tài liệu để tiếp thu kiến thức sâu hơn. Đừng để bản thân tụt lại phía sau vì sẽ rất vất vả để đuổi kịp bạn bè. Thay vì nản lòng muốn bỏ học, hãy dành thời gian ôn tập nhanh kiến thức, luôn xem lại bài kỹ lưỡng trước khi chính thức nộp bài cho giáo viên.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Để học tốt, hãy sớm <span class="highlight">get down to</span> việc học và <span class="highlight">note down</span> ý chính từ bài giảng. Bạn nên <span class="highlight">look up</span> tài liệu để <span class="highlight">take in</span> kiến thức sâu hơn. Đừng để bản thân <span class="highlight">fall behind</span> vì sẽ rất vất vả để <span class="highlight">catch up with</span> bạn bè. Thay vì nản lòng muốn <span class="highlight">drop out of</span> trường, hãy dành thời gian <span class="highlight">brush up on</span> kiến thức, luôn <span class="highlight">go over</span> bài kỹ lưỡng trước khi chính thức <span class="highlight">hand in</span> cho giáo viên.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>To study well, you should soon <span class="highlight-en">get down to</span> studying and <span class="highlight-en">note down</span> the main points from the lectures. You should <span class="highlight-en">look up</span> materials to <span class="highlight-en">take in</span> the knowledge more deeply. Don't let yourself <span class="highlight-en">fall behind</span> because it will be very hard to <span class="highlight-en">catch up with</span> your friends. Instead of getting discouraged and wanting to <span class="highlight-en">drop out of</span> school, take time to <span class="highlight-en">brush up on</span> your knowledge, always <span class="highlight-en">go over</span> your lessons carefully before you officially <span class="highlight-en">hand in</span> your assignments to the teacher.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <p><i>Hướng dẫn: Click chọn 1 từ ở khung xanh, sau đó Click vào ô trống tương ứng để điền. (Click lại vào ô trống nếu muốn hủy).</i></p>
+                <div class="word-bank" id="bank1"></div>
+                <p style="line-height: 2;">To study well, you should soon <span class="blank-slot" data-ans="get down to" data-group="1"></span> studying and <span class="blank-slot" data-ans="note down" data-group="1"></span> the main points from the lectures. You should <span class="blank-slot" data-ans="look up" data-group="1"></span> materials to <span class="blank-slot" data-ans="take in" data-group="1"></span> the knowledge more deeply. Don't let yourself <span class="blank-slot" data-ans="fall behind" data-group="1"></span> because it will be very hard to <span class="blank-slot" data-ans="catch up with" data-group="1"></span> your friends. Instead of getting discouraged and wanting to <span class="blank-slot" data-ans="drop out of" data-group="1"></span> school, take time to <span class="blank-slot" data-ans="brush up on" data-group="1"></span> your knowledge, always <span class="blank-slot" data-ans="go over" data-group="1"></span> your lessons carefully before you officially <span class="blank-slot" data-ans="hand in" data-group="1"></span> your assignments to the teacher.</p>
+                <button onclick="checkPractice(1)" style="margin-top: 10px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab2" class="tab-content">
+            <h2>Chủ đề 2: Work & Business (Công việc & Kinh doanh)</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Khi thành lập công ty, họ phải tuyển thêm nhân viên để tiến hành dự án. Quản lý mới tiếp quản để giải quyết khó khăn khi một số hợp đồng bị thất bại. Dù đôi khi phải cho nghỉ việc nhân sự, nỗ lực cuối cùng của họ đã mang lại kết quả thành công.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Khi <span class="highlight">set up</span> công ty, họ phải <span class="highlight">take on</span> nhân viên để <span class="highlight">carry out</span> dự án. Quản lý mới <span class="highlight">take over</span> để <span class="highlight">deal with</span> khó khăn khi một số hợp đồng bị <span class="highlight">fall through</span>. Dù đôi khi phải <span class="highlight">lay off</span> nhân sự, nỗ lực cuối cùng của họ đã <span class="highlight">paid off</span> thành công.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>When they <span class="highlight-en">set up</span> the company, they had to <span class="highlight-en">take on</span> more staff to <span class="highlight-en">carry out</span> the projects. The new manager <span class="highlight-en">took over</span> to <span class="highlight-en">deal with</span> difficulties when some contracts <span class="highlight-en">fell through</span>. Although they sometimes had to <span class="highlight-en">lay off</span> staff, their final efforts <span class="highlight-en">paid off</span> successfully.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <div class="word-bank" id="bank2"></div>
+                <p style="line-height: 2;">When they <span class="blank-slot" data-ans="set up" data-group="2"></span> the company, they had to <span class="blank-slot" data-ans="take on" data-group="2"></span> more staff to <span class="blank-slot" data-ans="carry out" data-group="2"></span> the projects. The new manager <span class="blank-slot" data-ans="took over" data-group="2"></span> to <span class="blank-slot" data-ans="deal with" data-group="2"></span> difficulties when some contracts <span class="blank-slot" data-ans="fell through" data-group="2"></span>. Although they sometimes had to <span class="blank-slot" data-ans="lay off" data-group="2"></span> staff, their final efforts <span class="blank-slot" data-ans="paid off" data-group="2"></span> successfully.</p>
+                <button onclick="checkPractice(2)" style="margin-top: 10px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab3" class="tab-content">
+            <h2>Chủ đề 3: Health & Emotions (Sức khỏe & Cảm xúc)</h2>
+            
+            <div class="step-box">
+                <div class="step-title">Bước 1: Đọc hiểu ý chính (Tiếng Việt)</div>
+                <p>Anh ấy ngã bệnh nặng và ngất xỉu. Y tá đã nhanh chóng làm cho anh ấy tỉnh lại và chăm sóc tận tình để anh ấy mau hồi phục. Nhưng anh ấy đã bị điếc 1 tai do di chứng. Khi anh ấy suy sụp vì áp lực, bạn bè đã giúp anh ấy giữ bình tĩnh và vui vẻ lên.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 2: Đoán nghĩa qua ngữ cảnh (Chêm tiếng Anh)</div>
+                <p>Anh ấy <span class="highlight">came down with</span> bệnh nặng và <span class="highlight">passed out</span>. Y tá đã nhanh chóng <span class="highlight">brought him round</span> và <span class="highlight">looked after</span> tận tình để anh ấy mau <span class="highlight">get over</span>. Nhưng anh ấy đã bị điếc 1 tai do di chứng. Khi anh ấy <span class="highlight">broke down</span> vì áp lực, bạn bè đã giúp anh ấy <span class="highlight">calm down</span> và <span class="highlight">cheer up</span>.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 3: Đọc hoàn toàn bằng Tiếng Anh</div>
+                <p>He <span class="highlight-en">came down with</span> a severe illness and <span class="highlight-en">passed out</span>. The nurse quickly <span class="highlight-en">brought him round</span> and <span class="highlight-en">looked after</span> him carefully so he could soon <span class="highlight-en">get over</span> it. But he became deaf in one ear due to the aftermath. When he <span class="highlight-en">broke down</span> due to pressure, his friends helped him <span class="highlight-en">calm down</span> and <span class="highlight-en">cheer up</span>.</p>
+            </div>
+
+            <div class="step-box">
+                <div class="step-title">Bước 4: Practice (Thực hành điền từ)</div>
+                <div class="word-bank" id="bank3"></div>
+                <p style="line-height: 2;">He <span class="blank-slot" data-ans="came down with" data-group="3"></span> a severe illness and <span class="blank-slot" data-ans="passed out" data-group="3"></span>. The nurse quickly <span class="blank-slot" data-ans="brought him round" data-group="3"></span> and <span class="blank-slot" data-ans="looked after" data-group="3"></span> him carefully so he could soon <span class="blank-slot" data-ans="get over" data-group="3"></span> it. But he became deaf in one ear due to the aftermath. When he <span class="blank-slot" data-ans="broke down" data-group="3"></span> due to pressure, his friends helped him <span class="blank-slot" data-ans="calm down" data-group="3"></span> and <span class="blank-slot" data-ans="cheer up" data-group="3"></span>.</p>
+                <button onclick="checkPractice(3)" style="margin-top: 10px;">Kiểm tra đáp án</button>
+            </div>
+        </div>
+
+        <div id="tab4" class="tab-content">
+            <h2>📝 Bài Tập Tổng Hợp (20 Câu)</h2>
+            <p style="text-align:center;">Hãy áp dụng những gì vừa học để hoàn thành bài test sau. Điểm số sẽ được lưu lại!</p>
+            <div id="mcq-container"></div>
+            <button class="submit-btn" onclick="submitMCQ()">Nộp Bài & Lưu Điểm</button>
+        </div>
+
+        <div id="tab5" class="tab-content">
+            <h2>🏆 Bảng Thành Tích Ôn Tập</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tên học sinh</th>
+                        <th>Điểm số</th>
+                        <th>Ngày giờ hoàn thành</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                </tbody>
+            </table>
+            <button onclick="clearLeaderboard()" style="margin-top: 15px; background: var(--error);">Xóa dữ liệu</button>
+        </div>
+
+        <div id="tab6" class="tab-content">
+            <h2>🔍 Xem Lại Các Câu Sai</h2>
+            <p style="text-align: center;">Dưới đây là các câu bạn đã làm sai trong lần kiểm tra gần nhất cùng giải thích chi tiết.</p>
+            <div id="mistakes-container"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let currentStudent = "";
+    let mistakes = []; // Lưu trữ câu sai
+
+    // Dữ liệu cho phần Practice Điền từ
+    const practiceWords = {
+        1: ["drop out of", "get down to", "go over", "catch up with", "note down", "look up", "hand in", "brush up on", "take in", "fall behind"],
+        2: ["took over", "take on", "paid off", "carry out", "lay off", "deal with", "set up", "fell through"],
+        3: ["passed out", "cheer up", "get over", "brought him round", "broke down", "looked after", "came down with", "calm down"]
+    };
+
+    // Dữ liệu 20 câu trắc nghiệm & Giải thích
+    const mcqData = [
+        { q: "1. I forgot to ________ my assignments to the teacher. Now she is angry.", opts: ["hand in", "hand out", "look up", "deal with"], ans: 0, exp: "'Hand in' nghĩa là nộp bài tập/tài liệu." },
+        { q: "2. He decided to ________ university to start his own business.", opts: ["get down to", "take in", "drop out of", "fall behind"], ans: 2, exp: "'Drop out of' nghĩa là bỏ học giữa chừng." },
+        { q: "3. If you don't study regularly, you will ________ the rest of the class.", opts: ["catch up with", "fall behind", "set up", "take over"], ans: 1, exp: "'Fall behind' nghĩa là tụt lại phía sau." },
+        { q: "4. I need to ________ my French before I go to Paris for vacation.", opts: ["brush up on", "deal with", "break down", "look after"], ans: 0, exp: "'Brush up on' nghĩa là ôn tập nhanh lại kiến thức đã cũ." },
+        { q: "5. Please ________ what I say so you don't forget the instructions.", opts: ["go over", "pass out", "note down", "lay off"], ans: 2, exp: "'Note down' nghĩa là ghi chép lại." },
+        { q: "6. After graduation, my friends and I decided to ________ a software company.", opts: ["set up", "bring round", "take in", "fall through"], ans: 0, exp: "'Set up' nghĩa là thành lập (công ty/tổ chức)." },
+        { q: "7. The factory had to ________ 100 workers due to the economic crisis.", opts: ["take on", "lay off", "calm down", "cheer up"], ans: 1, exp: "'Lay off' nghĩa là cho nhân viên nghỉ việc." },
+        { q: "8. Our weekend camping plans ________ because of the heavy rain.", opts: ["paid off", "fell through", "took over", "carried out"], ans: 1, exp: "'Fall through' nghĩa là thất bại, không diễn ra như kế hoạch." },
+        { q: "9. His hard work finally ________ when he got promoted to manager.", opts: ["broke down", "dropped out", "paid off", "came down with"], ans: 2, exp: "'Pay off' nghĩa là mang lại kết quả tốt đẹp, thành công." },
+        { q: "10. The new director will ________ the company starting next month.", opts: ["take over", "take on", "look up", "go over"], ans: 0, exp: "'Take over' nghĩa là tiếp quản, nắm quyền điều hành." },
+        { q: "11. She ________ a bad cold yesterday and had to stay in bed.", opts: ["got over", "came down with", "passed out", "dealt with"], ans: 1, exp: "'Come down with' nghĩa là bị mắc bệnh (thường là bệnh nhẹ như cảm cúm)." },
+        { q: "12. It took him a long time to ________ the shock of his dog's death.", opts: ["get over", "look after", "bring round", "brush up on"], ans: 0, exp: "'Get over' nghĩa là hồi phục, vượt qua (cú sốc/bệnh tật)." },
+        { q: "13. It was so hot and stuffy in the room that she almost ________.", opts: ["passed out", "broke down", "calm down", "cheer up"], ans: 0, exp: "'Pass out' nghĩa là ngất xỉu." },
+        { q: "14. Who will ________ your pets while you are on holiday?", opts: ["look up", "take in", "look after", "deal with"], ans: 2, exp: "'Look after' nghĩa là chăm sóc." },
+        { q: "15. When she heard the terrible news, she completely ________ and cried.", opts: ["fell behind", "broke down", "set up", "carried out"], ans: 1, exp: "'Break down' (chỉ người) nghĩa là suy sụp tinh thần, bật khóc." },
+        { q: "16. We brought her some flowers and chocolates to help her ________.", opts: ["calm down", "cheer up", "take on", "note down"], ans: 1, exp: "'Cheer up' nghĩa là làm cho ai đó vui vẻ lên." },
+        { q: "17. Stop crying, take a deep breath and try to ________.", opts: ["calm down", "pass out", "drop out of", "get down to"], ans: 0, exp: "'Calm down' nghĩa là giữ bình tĩnh." },
+        { q: "18. We need to ________ a survey to find out what customers really want.", opts: ["fall through", "carry out", "take over", "lay off"], ans: 1, exp: "'Carry out' nghĩa là tiến hành (một cuộc khảo sát, nghiên cứu, kế hoạch)." },
+        { q: "19. The lecture was so fast that I couldn't ________ all the complex information.", opts: ["take in", "hand in", "look after", "pay off"], ans: 0, exp: "'Take in' nghĩa là tiếp thu, hiểu được thông tin." },
+        { q: "20. I didn't know the exact meaning of the word, so I ________ in the dictionary.", opts: ["looked it up", "went it over", "took it on", "brought it round"], ans: 0, exp: "'Look up' nghĩa là tra cứu (từ điển, danh bạ)." }
+    ];
+
+    // Khởi tạo Game
+    function startGame() {
+        const nameInput = document.getElementById("student-name").value.trim();
+        if (!nameInput) { alert("Vui lòng nhập tên của bạn!"); return; }
+        currentStudent = nameInput;
+        document.getElementById("intro-screen").style.display = "none";
+        document.getElementById("main-interface").style.display = "block";
+        document.getElementById("welcome-text").innerText = "Học viên: " + currentStudent;
+        
+        initPracticeGame();
+        renderMCQs();
+        loadLeaderboard();
+    }
+
+    // Chuyển Tab
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // --- LOGIC CHO PHẦN THỰC HÀNH CLICK ĐIỀN TỪ ---
+    let selectedWordBtn = null;
+
+    function initPracticeGame() {
+        for (let i = 1; i <= 3; i++) {
+            const bank = document.getElementById(`bank${i}`);
+            bank.innerHTML = '';
+            
+            // Xáo trộn mảng từ
+            let shuffledWords = practiceWords[i].sort(() => Math.random() - 0.5);
+            
+            shuffledWords.forEach((word, idx) => {
+                let btn = document.createElement('div');
+                btn.className = 'word-btn';
+                btn.innerText = word;
+                btn.onclick = () => selectWord(btn);
+                bank.appendChild(btn);
+            });
+
+            // Gắn sự kiện cho các ô trống
+            document.querySelectorAll(`.blank-slot[data-group="${i}"]`).forEach(slot => {
+                slot.onclick = () => fillSlot(slot, i);
+            });
+        }
+    }
+
+    function selectWord(btn) {
+        if (selectedWordBtn) {
+            selectedWordBtn.classList.remove('selected');
+        }
+        if (selectedWordBtn === btn) {
+            selectedWordBtn = null; // Bỏ chọn nếu click lại
+            return;
+        }
+        selectedWordBtn = btn;
+        btn.classList.add('selected');
+    }
+
+    function fillSlot(slot, groupIndex) {
+        // Trùng trường hợp ô trống đã có từ -> trả từ về Word Bank
+        if (slot.innerText !== "") {
+            let currentWord = slot.innerText;
+            // Tìm nút button tương ứng và hiện nó lên
+            document.querySelectorAll(`#bank${groupIndex} .word-btn`).forEach(btn => {
+                if (btn.innerText === currentWord) btn.classList.remove('used');
+            });
+            slot.innerText = "";
+            slot.classList.remove('filled', 'wrong');
+        }
+
+        // Nếu đang chọn 1 từ ở Word Bank, điền vào ô trống
+        if (selectedWordBtn) {
+            slot.innerText = selectedWordBtn.innerText;
+            selectedWordBtn.classList.add('used'); // Ẩn từ trên bank
+            selectedWordBtn.classList.remove('selected');
+            selectedWordBtn = null;
+            slot.classList.remove('filled', 'wrong');
+        }
+    }
+
+    function checkPractice(groupIndex) {
+        let allCorrect = true;
+        document.querySelectorAll(`.blank-slot[data-group="${groupIndex}"]`).forEach(slot => {
+            if (slot.innerText === slot.getAttribute('data-ans')) {
+                slot.classList.add('filled');
+                slot.classList.remove('wrong');
+            } else {
+                slot.classList.add('wrong');
+                slot.classList.remove('filled');
+                allCorrect = false;
+            }
+        });
+
+        if (allCorrect) {
+            alert("Tuyệt vời! Bạn đã điền đúng toàn bộ các từ của chủ đề này.");
+        } else {
+            alert("Có một vài từ chưa chính xác hoặc chưa được điền. Các từ màu đỏ là sai, hãy click vào đó để trả từ về và chọn lại nhé.");
+        }
+    }
+
+
+    // --- LOGIC CHO MCQ TEST ---
+    function renderMCQs() {
+        const container = document.getElementById('mcq-container');
+        container.innerHTML = '';
+        mcqData.forEach((item, index) => {
+            let optionsHtml = item.opts.map((opt, oIndex) => 
+                `<label><input type="radio" name="mcq_q${index}" value="${oIndex}"> ${String.fromCharCode(65 + oIndex)}. ${opt}</label>`
+            ).join('');
+            
+            container.innerHTML += `
+                <div class="mcq-question" id="qbox_${index}">
+                    <div><b>${item.q}</b></div>
+                    <div class="options">${optionsHtml}</div>
+                </div>
+            `;
+        });
+    }
+
+    function submitMCQ() {
+        let score = 0;
+        let total = mcqData.length;
+        mistakes = []; // Reset list câu sai
+
+        for (let index = 0; index < total; index++) {
+            let selected = document.querySelector(`input[name="mcq_q${index}"]:checked`);
+            
+            if (!selected) {
+                alert(`Bạn chưa trả lời câu ${index + 1}!`);
+                document.getElementById(`qbox_${index}`).scrollIntoView();
+                return;
+            }
+
+            let userAnsIdx = parseInt(selected.value);
+            if (userAnsIdx === mcqData[index].ans) {
+                score++;
+            } else {
+                mistakes.push({
+                    q: mcqData[index].q,
+                    userAns: mcqData[index].opts[userAnsIdx],
+                    correctAns: mcqData[index].opts[mcqData[index].ans],
+                    exp: mcqData[index].exp
+                });
+            }
+        }
+
+        alert(`Bạn đạt được ${score}/${total} điểm!`);
+        saveToLeaderboard(score, total);
+        
+        // Hiện nút Ôn tập câu sai nếu có lỗi
+        const btnMistakes = document.getElementById('btn-mistakes');
+        if(mistakes.length > 0) {
+            btnMistakes.style.display = "inline-block";
+            renderMistakes();
+            switchTab('tab6'); // Chuyển sang xem lỗi sai
+        } else {
+            btnMistakes.style.display = "none";
+            switchTab('tab5'); // Chuyển sang bảng điểm nếu 100% đúng
+        }
+    }
+
+    // --- LEADERBOARD & MISTAKES ---
+    function saveToLeaderboard(score, total) {
+        let board = JSON.parse(localStorage.getItem('phrasalBoardFull')) || [];
+        let date = new Date();
+        let dateStr = `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes()}`;
+        
+        board.push({ name: currentStudent, score: score, total: total, time: dateStr });
+        board.sort((a, b) => b.score - a.score);
+        localStorage.setItem('phrasalBoardFull', JSON.stringify(board));
+        loadLeaderboard();
+    }
+
+    function loadLeaderboard() {
+        let board = JSON.parse(localStorage.getItem('phrasalBoardFull')) || [];
+        let tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = '';
+
+        if(board.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Chưa có dữ liệu lịch sử.</td></tr>';
+            return;
+        }
+
+        board.forEach((entry) => {
+            let row = `<tr>
+                <td><b>${entry.name}</b></td>
+                <td style="color:var(--success); font-weight:bold;">${entry.score}/${entry.total}</td>
+                <td>${entry.time}</td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function clearLeaderboard() {
+        if(confirm("Xóa toàn bộ dữ liệu thành tích?")) {
+            localStorage.removeItem('phrasalBoardFull');
+            loadLeaderboard();
+        }
+    }
+
+    function renderMistakes() {
+        const container = document.getElementById('mistakes-container');
+        container.innerHTML = '';
+        mistakes.forEach(item => {
+            container.innerHTML += `
+                <div class="mistake-box">
+                    <div><b>Câu hỏi:</b> ${item.q}</div>
+                    <div style="color: var(--error); margin-top:5px;">❌ Bạn chọn: <b>${item.userAns}</b></div>
+                    <div style="color: var(--success); margin-top:5px;">✅ Đáp án đúng: <b>${item.correctAns}</b></div>
+                    <div class="explanation">💡 <b>Giải thích:</b> ${item.exp}</div>
+                </div>
+            `;
+        });
+    }
+
+</script>
+</body>
+</html>
